@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess Square Trainer</title>
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+  <main class="app">
+    <header class="head">
+      <h1>Square Trainer</h1>
+      <p class="sub">Tap the named square before the clock runs out.</p>
+    </header>
+
+    <section class="hud" aria-label="Game stats">
+      <div class="stat">
+        <span>Time</span>
+        <strong id="time">30</strong>
+      </div>
+      <div class="stat">
+        <span>Score</span>
+        <strong id="score">0</strong>
+      </div>
+      <div class="stat">
+        <span>Best</span>
+        <strong id="best">0</strong>
+      </div>
+    </section>
+
+    <p class="target" id="target" aria-live="polite">—</p>
+    <p class="message" id="message" aria-live="polite"></p>
+
+    <div class="board-area">
+      <div class="ranks" id="ranks" aria-hidden="true"></div>
+      <div class="board" id="board" data-theme="classic" aria-label="Chess board"></div>
+      <div class="corner" aria-hidden="true"></div>
+      <div class="files" id="files" aria-hidden="true"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn primary" id="start">Start</button>
+      <button class="btn" id="flip">Play as black</button>
+    </div>
+
+    <section class="colors" aria-labelledby="colors-title">
+      <h2 id="colors-title">Square colors</h2>
+      <div class="swatches" role="group" aria-label="Square color options">
+        <button class="swatch" data-theme="classic" aria-pressed="true">
+          <span class="chip" aria-hidden="true"><i></i><i></i></span>Classic
+        </button>
+        <button class="swatch" data-theme="green" aria-pressed="false">
+          <span class="chip" aria-hidden="true"><i></i><i></i></span>Green
+        </button>
+        <button class="swatch" data-theme="blue" aria-pressed="false">
+          <span class="chip" aria-hidden="true"><i></i><i></i></span>Blue
+        </button>
+        <button class="swatch" data-theme="slate" aria-pressed="false">
+          <span class="chip" aria-hidden="true"><i></i><i></i></span>Slate
+        </button>
+        <button class="swatch" data-theme="rose" aria-pressed="false">
+          <span class="chip" aria-hidden="true"><i></i><i></i></span>Rose
+        </button>
+        <button class="swatch" data-theme="purple" aria-pressed="false">
+          <span class="chip" aria-hidden="true"><i></i><i></i></span>Purple
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
