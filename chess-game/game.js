@@ -1,11 +1,10 @@
 // Short helper to grab an element by id. const = a name that never gets reassigned.
 const $ = id => document.getElementById(id);
 const board = $('board'), ranksEl = $('ranks'), filesEl = $('files'), targetEl = $('target');
-const scoreEl = $('score'), timeEl = $('time'), bestEl = $('best'), msgEl = $('message');
-const startBtn = $('start'), flipBtn = $('flip');
+const scoreEl = $('score'), timeEl = $('time'), bestEl = $('best'), msgEl = $('message'), barEl = $('bar');
+const startBtn = $('start'), flipBtn = $('flip'), fsBtn = $('fullscreen');
 // Game state. let = a name we can change. A Map pairs each square name with its button.
-let cells = new Map(), flipped = false, playing = false;
-let score = 0, target = '', timeLeft = 30, ticker;
+let cells = new Map(), flipped = false, playing = false, score = 0, target = '', timeLeft = 30, ticker;
 // localStorage is a small browser store that survives a page reload.
 let best = Number(localStorage.getItem('bestChessScore')) || 0;
 // Create one button for every square and keep it in the map.
@@ -13,8 +12,7 @@ function buildBoard() {
   for (const f of 'abcdefgh') for (let r = 1; r <= 8; r++) {
     const sq = f + r, b = document.createElement('button');
     b.className = 'square ' + ((f.charCodeAt(0) - 97 + r) % 2 ? 'dark' : 'light');
-    b.setAttribute('aria-label', sq); cells.set(sq, b);
-    b.onclick = () => tap(sq); // arrow function: a short inline function
+    b.setAttribute('aria-label', sq); cells.set(sq, b); b.onclick = () => tap(sq); // arrow function
   }
 }
 // Arrange the squares and edge labels for the chosen side.
@@ -29,13 +27,12 @@ function orient() {
 function newTarget() {
   const old = target;
   do target = 'abcdefgh'[Math.floor(Math.random() * 8)] + (1 + Math.floor(Math.random() * 8));
-  while (target === old); // do...while repeats until the square is different
-  targetEl.textContent = target;
+  while (target === old); targetEl.textContent = target; // repeat until a different square
 }
 // Refresh the time, score and best values on screen.
 function showScore() {
-  scoreEl.textContent = score; timeEl.textContent = timeLeft;
-  bestEl.textContent = best; timeEl.classList.toggle('low', timeLeft <= 10);
+  scoreEl.textContent = score; timeEl.textContent = timeLeft; bestEl.textContent = best; timeEl.classList.toggle('low', timeLeft <= 10);
+  barEl.style.width = (timeLeft / 30) * 100 + '%'; barEl.classList.toggle('low', timeLeft <= 10);
 }
 // Colour a square green (good) or red (bad) for a moment.
 function flash(sq, kind) {
@@ -45,31 +42,26 @@ function flash(sq, kind) {
 }
 // Score a tap: a right answer adds a point, a wrong one shows the answer.
 function tap(sq) {
-  if (!playing) return;
-  if (sq === target) {
-    score++;
-    newTarget();
-    flash(sq, 'good');
-  } else {
-    flash(sq, 'bad');
-    flash(target, 'good');
-  }
+  if (!playing || !target) return;
+  if (sq === target) { score++; newTarget(); flash(sq, 'good'); }
+  else { flash(sq, 'bad'); flash(target, 'good'); }
   showScore();
 }
-// Start a new 30-second round.
+// Start with a 3-2-1 countdown, then play for 30 seconds.
 function start() {
   clearInterval(ticker);
-  score = 0; timeLeft = 30; playing = true;
-  msgEl.textContent = ''; startBtn.disabled = true;
-  newTarget(); showScore();
-  // setInterval repeats this function every 1000 ms (one second).
-  ticker = setInterval(() => { timeLeft--; if (timeLeft <= 0) end(); showScore(); }, 1000);
+  score = 0; timeLeft = 30; playing = true; target = ''; startBtn.disabled = true;
+  let n = 3; targetEl.textContent = n; msgEl.textContent = 'Get ready…'; showScore();
+  ticker = setInterval(() => {
+    if (n > 1) return targetEl.textContent = --n;
+    if (!target) { msgEl.textContent = ''; newTarget(); showScore(); return; }
+    timeLeft--; if (timeLeft <= 0) end(); showScore();
+  }, 1000);
 }
 // Stop the clock, show the final score and save a new best.
 function end() {
   clearInterval(ticker); playing = false; startBtn.disabled = false;
-  targetEl.textContent = score;
-  const isBest = score > best;
+  targetEl.textContent = score; const isBest = score > best;
   if (isBest) { best = score; localStorage.setItem('bestChessScore', best); }
   msgEl.textContent = isBest ? "Time's up — new best score!" : `Time's up. Best is ${best}.`;
   showScore();
@@ -84,6 +76,16 @@ function flip() {
   }
   orient(); showScore();
 }
+// Toggle native fullscreen, or a focused view if the browser blocks it.
+function toggleFullscreen() {
+  const root = document.documentElement, on = root.classList.contains('is-fullscreen');
+  if (on && document.fullscreenElement) document.exitFullscreen();
+  root.classList.toggle('is-fullscreen', !on);
+  if (!on) (root.requestFullscreen || root.webkitRequestFullscreen)?.call(root)?.catch(() => {});
+  fsBtn.textContent = on ? 'Fullscreen' : 'Exit fullscreen';
+}
+// Sync the focused layout and button if fullscreen is exited with Esc.
+document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; document.documentElement.classList.toggle('is-fullscreen', on); fsBtn.textContent = on ? 'Exit fullscreen' : 'Fullscreen'; });
 // Apply a square-color theme and remember it.
 function setTheme(name) {
   board.dataset.theme = name; localStorage.setItem('boardTheme', name);
@@ -92,5 +94,6 @@ function setTheme(name) {
 buildBoard(); orient(); showScore();
 startBtn.onclick = start;
 flipBtn.onclick = flip;
+fsBtn.onclick = toggleFullscreen;
 document.querySelectorAll('.swatch').forEach(s => s.onclick = () => setTheme(s.dataset.theme));
 setTheme(localStorage.getItem('boardTheme') || 'classic');
