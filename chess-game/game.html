@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chess Square Trainer</title>
-  <link rel="stylesheet" href="game.css?v=6">
+  <link rel="stylesheet" href="game.css?v=7">
 </head>
 <body>
   <main class="app">
@@ -24,15 +24,17 @@
       </div>
     </section>
 
-    <p class="target" id="target" aria-live="polite">—</p>
+    <div class="status">
+      <p class="target" id="target" aria-live="polite">—</p>
 
-    <div class="timer" aria-label="Time remaining">
-      <div class="timer-row">
-        <span class="timer-label">Time</span>
-        <strong id="time">30</strong>
-        <span class="timer-unit">seconds</span>
+      <div class="timer" aria-label="Time remaining">
+        <div class="timer-row">
+          <span class="timer-label">Time</span>
+          <strong id="time">30</strong>
+          <span class="timer-unit">seconds</span>
+        </div>
+        <div class="track" aria-hidden="true"><i id="bar"></i></div>
       </div>
-      <div class="track" aria-hidden="true"><i id="bar"></i></div>
     </div>
 
     <p class="message" id="message" aria-live="polite"></p>
@@ -75,6 +77,6 @@
     </section>
   </main>
 
-  <script src="game.js?v=6"></script>
+  <script src="game.js?v=7"></script>
 </body>
 </html>

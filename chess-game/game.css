@@ -114,18 +114,24 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.timer {
+.status {
   position: sticky;
   top: 0;
   z-index: 5;
+  padding: 0.5rem 0.75rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.timer {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  padding: 0.5rem 0.8rem 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--panel);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  margin-top: 0.45rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line);
 }
 
 .timer-row {
@@ -405,6 +411,71 @@ body {
   background: var(--dark);
 }
 
+/* Keep the board and the named square on screen without fullscreen. */
+@media (max-height: 1000px) {
+  .app {
+    gap: 0.45rem;
+  }
+
+  .head h1 {
+    font-size: 1.1rem;
+  }
+
+  .sub {
+    display: none;
+  }
+
+  .stat {
+    padding: 0.3rem 0.6rem;
+  }
+
+  .stat strong {
+    font-size: 1.25rem;
+  }
+
+  .status {
+    padding: 0.35rem 0.55rem 0.45rem;
+  }
+
+  .target {
+    margin: 0;
+    font-size: clamp(2rem, 6vh, 3rem);
+  }
+
+  .timer {
+    gap: 0.3rem;
+    margin-top: 0.3rem;
+    padding-top: 0.4rem;
+  }
+
+  .timer strong {
+    font-size: 1.6rem;
+  }
+
+  .track {
+    height: 0.4rem;
+  }
+
+  .message {
+    min-height: 1.1em;
+    font-size: 0.85rem;
+  }
+
+  .board-area {
+    width: min(100%, calc(100svh - 15.5rem));
+  }
+}
+
+@media (max-height: 600px) {
+  .head {
+    display: none;
+  }
+
+  .board-area {
+    width: min(100%, calc(100svh - 13rem));
+  }
+}
+
 html.is-fullscreen {
   background: var(--bg);
 }
@@ -428,11 +499,10 @@ html.is-fullscreen .app {
     height: 94vh;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
-    grid-template-rows: auto auto auto auto 1fr auto;
+    grid-template-rows: auto auto auto 1fr auto;
     grid-template-areas:
       "board hud"
-      "board target"
-      "board timer"
+      "board status"
       "board message"
       "board ."
       "board controls";
@@ -451,15 +521,27 @@ html.is-fullscreen .app {
     grid-area: hud;
   }
 
+  html.is-fullscreen .status {
+    grid-area: status;
+    position: static;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+
   html.is-fullscreen .target {
-    grid-area: target;
     font-size: clamp(2.6rem, 8vh, 4.6rem);
     text-align: left;
   }
 
   html.is-fullscreen .timer {
-    grid-area: timer;
-    position: static;
+    margin-top: 0;
+    padding-top: 0.55rem;
+  }
+
+  html.is-fullscreen .timer strong {
+    font-size: clamp(2rem, 5vh, 2.4rem);
   }
 
   html.is-fullscreen .message {
