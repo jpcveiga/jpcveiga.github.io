@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --bg: #10131a;
   --panel: #1a1f2b;
   --line: rgba(255, 255, 255, 0.08);
@@ -9,7 +10,26 @@
   --good: #38d39f;
   --bad: #ef4444;
   --accent: #8bd3c7;
+  --glow: #1f2937;
+  --track: rgba(255, 255, 255, 0.08);
+  --hover: rgba(255, 255, 255, 0.28);
+  --tint: rgba(255, 255, 255, 0.05);
   --edge: clamp(1.1rem, 4vw, 1.6rem);
+}
+
+/* Light mode swaps the page chrome, but not the board square colours. */
+html[data-mode="light"] {
+  color-scheme: light;
+  --bg: #f3f6fa;
+  --panel: #ffffff;
+  --line: rgba(15, 23, 42, 0.12);
+  --text: #111827;
+  --muted: #596273;
+  --accent: #0f766e;
+  --glow: #d8e1ee;
+  --track: rgba(15, 23, 42, 0.12);
+  --hover: rgba(15, 23, 42, 0.3);
+  --tint: rgba(15, 23, 42, 0.05);
 }
 
 /* Each board theme only swaps the two square colours. */
@@ -55,7 +75,7 @@ body {
   place-items: center;
   padding: 1.25rem 1rem;
   background:
-    radial-gradient(1100px 500px at 50% -10%, #1f2937, transparent 65%),
+    radial-gradient(1100px 500px at 50% -10%, var(--glow), transparent 65%),
     var(--bg);
   color: var(--text);
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -163,7 +183,7 @@ body {
   height: 0.55rem;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--track);
 }
 
 .track i {
@@ -312,7 +332,7 @@ body {
 }
 
 .btn:hover {
-  border-color: rgba(255, 255, 255, 0.28);
+  border-color: var(--hover);
 }
 
 .btn:active {
@@ -334,6 +354,18 @@ body {
   opacity: 0.45;
   cursor: default;
   transform: none;
+}
+
+#mode .to-dark {
+  display: none;
+}
+
+html[data-mode="light"] #mode .to-light {
+  display: none;
+}
+
+html[data-mode="light"] #mode .to-dark {
+  display: inline;
 }
 
 .colors {
@@ -375,12 +407,12 @@ body {
 }
 
 .swatch:hover {
-  border-color: rgba(255, 255, 255, 0.28);
+  border-color: var(--hover);
 }
 
 .swatch[aria-pressed="true"] {
   border-color: var(--accent);
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--tint);
   color: var(--text);
 }
 

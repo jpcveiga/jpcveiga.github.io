@@ -1,12 +1,10 @@
 // Short helper to grab an element by id. const = a name that never gets reassigned.
 const $ = id => document.getElementById(id);
-const board = $('board'), ranksEl = $('ranks'), filesEl = $('files'), targetEl = $('target');
-const scoreEl = $('score'), timeEl = $('time'), bestEl = $('best'), msgEl = $('message'), barEl = $('bar');
-const startBtn = $('start'), flipBtn = $('flip'), fsBtn = $('fullscreen');
+const board = $('board'), ranksEl = $('ranks'), filesEl = $('files'), targetEl = $('target'), scoreEl = $('score'), timeEl = $('time'), bestEl = $('best'), msgEl = $('message'), barEl = $('bar');
+const startBtn = $('start'), flipBtn = $('flip'), fsBtn = $('fullscreen'), modeBtn = $('mode');
 // Game state. let = a name we can change. A Map pairs each square name with its button.
 let cells = new Map(), flipped = false, playing = false, score = 0, target = '', timeLeft = 30, ticker;
-// localStorage is a small browser store that survives a page reload.
-let best = Number(localStorage.getItem('bestChessScore')) || 0;
+let best = Number(localStorage.getItem('bestChessScore')) || 0, mode = localStorage.getItem('uiMode') || 'dark'; // localStorage survives reloads.
 // Create one button for every square and keep it in the map.
 function buildBoard() {
   for (const f of 'abcdefgh') for (let r = 1; r <= 8; r++) {
@@ -63,8 +61,7 @@ function end() {
   clearInterval(ticker); playing = false; startBtn.disabled = false;
   targetEl.textContent = score; const isBest = score > best;
   if (isBest) { best = score; localStorage.setItem('bestChessScore', best); }
-  msgEl.textContent = isBest ? "Time's up — new best score!" : `Time's up. Best is ${best}.`;
-  showScore();
+  msgEl.textContent = isBest ? "Time's up — new best score!" : `Time's up. Best is ${best}.`; showScore();
 }
 // Turn the board around when the player changes sides.
 function flip() {
@@ -84,6 +81,11 @@ function toggleFullscreen() {
   if (!on) (root.requestFullscreen || root.webkitRequestFullscreen)?.call(root)?.catch(() => {});
   fsBtn.textContent = on ? 'Fullscreen' : 'Exit fullscreen';
 }
+// Switch between dark and light page colours and remember the choice.
+function toggleMode() {
+  const next = document.documentElement.dataset.mode === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.mode = next; localStorage.setItem('uiMode', next);
+}
 // Sync the focused layout and button if fullscreen is exited with Esc.
 document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; document.documentElement.classList.toggle('is-fullscreen', on); fsBtn.textContent = on ? 'Exit fullscreen' : 'Fullscreen'; });
 // Apply a square-color theme and remember it.
@@ -91,9 +93,7 @@ function setTheme(name) {
   board.dataset.theme = name; localStorage.setItem('boardTheme', name);
   document.querySelectorAll('.swatch').forEach(s => s.setAttribute('aria-pressed', s.dataset.theme === name));
 }
-buildBoard(); orient(); showScore();
-startBtn.onclick = start;
-flipBtn.onclick = flip;
-fsBtn.onclick = toggleFullscreen;
+buildBoard(); orient(); showScore(); document.documentElement.dataset.mode = mode;
+startBtn.onclick = start; flipBtn.onclick = flip; fsBtn.onclick = toggleFullscreen; modeBtn.onclick = toggleMode;
 document.querySelectorAll('.swatch').forEach(s => s.onclick = () => setTheme(s.dataset.theme));
 setTheme(localStorage.getItem('boardTheme') || 'classic');
