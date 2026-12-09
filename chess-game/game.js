@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const board = $('board'), ranksEl = $('ranks'), filesEl = $('files'), targetEl = $('target'), scoreEl = $('score'), timeEl = $('time'), bestEl = $('best'), msgEl = $('message'), barEl = $('bar');
 const startBtn = $('start'), flipBtn = $('flip'), fsBtn = $('fullscreen'), modeBtn = $('mode');
 // Game state. let = a name we can change. A Map pairs each square name with its button.
-let cells = new Map(), flipped = false, playing = false, score = 0, target = '', timeLeft = 30, ticker;
+let cells = new Map(), flipped = localStorage.getItem('boardSide') === 'black', playing = false, score = 0, target = '', timeLeft = 30, ticker;
 let best = Number(localStorage.getItem('bestChessScore')) || 0, mode = localStorage.getItem('uiMode') || 'dark'; // localStorage survives reloads.
 // Create one button for every square and keep it in the map.
 function buildBoard() {
@@ -66,6 +66,7 @@ function end() {
 // Turn the board around when the player changes sides.
 function flip() {
   flipped = !flipped;
+  localStorage.setItem('boardSide', flipped ? 'black' : 'white');
   flipBtn.textContent = flipped ? 'Play as white' : 'Play as black';
   if (playing) {
     clearInterval(ticker); playing = false; startBtn.disabled = false;
@@ -94,6 +95,7 @@ function setTheme(name) {
   document.querySelectorAll('.swatch').forEach(s => s.setAttribute('aria-pressed', s.dataset.theme === name));
 }
 buildBoard(); orient(); showScore(); document.documentElement.dataset.mode = mode;
+flipBtn.textContent = flipped ? 'Play as white' : 'Play as black';
 startBtn.onclick = start; flipBtn.onclick = flip; fsBtn.onclick = toggleFullscreen; modeBtn.onclick = toggleMode;
 document.querySelectorAll('.swatch').forEach(s => s.onclick = () => setTheme(s.dataset.theme));
 setTheme(localStorage.getItem('boardTheme') || 'classic');
